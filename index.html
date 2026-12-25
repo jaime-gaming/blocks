@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="blocks - 26 de diciembre de 2026.">
+<title>blocks</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: #000;
+    color: #fff;
+    font-family: ui-monospace, "SFMono-Regular", "Roboto Mono", Menlo, Consolas, monospace;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(18px, 4vh, 34px);
+    padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+    text-align: center;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(52px, 14vmin, 120px);
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+  }
+  h1 .dot { color: #ff2b2b; }
+  .fecha {
+    margin: 18px 0 14px;
+    font-size: clamp(11px, 2.2vmin, 14px);
+    letter-spacing: 0.34em;
+    color: #737373;
+  }
+  .contador {
+    display: flex;
+    gap: clamp(8px, 2vmin, 16px);
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .unidad {
+    min-width: clamp(76px, 18vmin, 132px);
+    padding: 14px 10px 11px;
+  }
+  .unidad b {
+    display: block;
+    font-size: clamp(34px, 8vmin, 64px);
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .unidad span {
+    display: block;
+    margin-top: 8px;
+    font-size: 9px;
+    letter-spacing: 0.28em;
+    color: #737373;
+  }
+  .aviso {
+    margin: 0;
+    min-height: 1.4em;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    color: #4a4a4a;
+  }
+</style>
+</head>
+<body>
+  <main>
+    <h1>blocks<span class="dot">.</span></h1>
+    <p class="fecha">26 · 12 · 2026</p>
+    <div class="contador" id="contador" role="timer" aria-label="cuenta atrás para el lanzamiento">
+      <div class="unidad"><b id="dias">--</b><span>DÍAS</span></div>
+      <div class="unidad"><b id="horas">--</b><span>HORAS</span></div>
+      <div class="unidad"><b id="minutos">--</b><span>MIN</span></div>
+      <div class="unidad"><b id="segundos">--</b><span>SEG</span></div>
+    </div>
+    <p class="aviso" id="aviso"></p>
+  </main>
+<script>
+  (function () {
+    var DESTINO = Date.UTC(2026, 11, 26, 16, 0, 0);
+    var nodos = {
+      dias: document.getElementById('dias'),
+      horas: document.getElementById('horas'),
+      minutos: document.getElementById('minutos'),
+      segundos: document.getElementById('segundos'),
+      aviso: document.getElementById('aviso'),
+    };
+    function dos(n) { return String(n).padStart(2, '0'); }
+    function tick() {
+      var ahoraUtc = Date.now();
+      var diff = DESTINO - ahoraUtc;
+      if (diff <= 0) {
+        nodos.aviso.textContent = 'LANZANDO…';
+        var ya = false;
+        try {
+          ya = sessionStorage.getItem('blocks-cuenta') === '1';
+          sessionStorage.setItem('blocks-cuenta', '1');
+        } catch (e) { }
+        setTimeout(function () { location.reload(); }, ya ? 30000 : 900);
+        return;
+      }
+      var s = Math.floor(diff / 1000);
+      nodos.dias.textContent = dos(Math.floor(s / 86400));
+      nodos.horas.textContent = dos(Math.floor(s / 3600) % 24);
+      nodos.minutos.textContent = dos(Math.floor(s / 60) % 60);
+      nodos.segundos.textContent = dos(s % 60);
+    }
+    tick();
+    setInterval(tick, 250);
+  })();
+</script>
+</body>
+</html>
+
